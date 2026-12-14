@@ -1,0 +1,63 @@
+{
+  "didactica": {
+    "version": "V5.9.13",
+    "bytes": 22533826,
+    "originalBytes": 40737068,
+    "originalSha256": "956b4799fb393d82cbb31923f3abf94365d7f356356cdfdee75fe6a35e5c7bc7",
+    "parts": [
+      {
+        "url": "datos/didactica-v5-9-13-01.bin",
+        "bytes": 20971520,
+        "sha256": "3b2877f85dbc33e26da42186f1f531faa30a4ede3102e9320889f24f4f37e601"
+      },
+      {
+        "url": "datos/didactica-v5-9-13-02.bin",
+        "bytes": 1562306,
+        "sha256": "69e1bfff2421c630c7c035ad6a7ca991cf89209cfa212a2cff88571351433f10"
+      }
+    ]
+  },
+  "anatomica": {
+    "version": "V7.48",
+    "bytes": 135900013,
+    "originalBytes": 186690361,
+    "originalSha256": "a621a41f11bfa76947793ab79345183592a67f7f69870e5463638bd3e8bd23ec",
+    "parts": [
+      {
+        "url": "datos/anatomica-v7-48-01.bin",
+        "bytes": 20971520,
+        "sha256": "2c85cd06d4cabe4a5453b096f26cffcac8797dd27c754f3d428906a4c5cfbede"
+      },
+      {
+        "url": "datos/anatomica-v7-48-02.bin",
+        "bytes": 20971520,
+        "sha256": "9d14c5987a4350178e40fe0099a5e6b7e5fb3c9582c38c5058fdbff7e109dc20"
+      },
+      {
+        "url": "datos/anatomica-v7-48-03.bin",
+        "bytes": 20971520,
+        "sha256": "b650c0b261b8c6e900e208e43a45f760662499239233c6c95c4d05ff3f2d9f56"
+      },
+      {
+        "url": "datos/anatomica-v7-48-04.bin",
+        "bytes": 20971520,
+        "sha256": "5ca39eb17b836924efb3d6b0ec8ba7b80e54f9598d70e178303009a9c78d1c3f"
+      },
+      {
+        "url": "datos/anatomica-v7-48-05.bin",
+        "bytes": 20971520,
+        "sha256": "de9dbfb95f28b3cbd11c61c3aeb66926fb5018e2bd1e3d5a22df1d43346e0a6a"
+      },
+      {
+        "url": "datos/anatomica-v7-48-06.bin",
+        "bytes": 20971520,
+        "sha256": "80e39887d82575725d8fa75e835912200c5d33dba570dccc681898b6c9518909"
+      },
+      {
+        "url": "datos/anatomica-v7-48-07.bin",
+        "bytes": 10070893,
+        "sha256": "5d4fa9dc7d1700fc6e6b55be20ce3d6218a71a35e82f869196d6defdec16135b"
+      }
+    ]
+  }
+}
