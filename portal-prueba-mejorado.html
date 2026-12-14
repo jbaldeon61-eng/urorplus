@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f2b40">
+  <title>UroR+ | Atlas de anatomía urológica 3D</title>
+  <style>
+    :root{
+      --bg:#0b2033;
+      --bg2:#133a51;
+      --card:#12334a;
+      --card2:#173d56;
+      --line:rgba(149,205,217,.24);
+      --text:#edf7f9;
+      --muted:#bfd7e0;
+      --soft:#98b9c7;
+      --brand-navy:#15364b;
+      --brand-teal:#22c7cc;
+      --brand-teal-soft:#73e3de;
+      --button:#69ddd0;
+      --button-text:#083040;
+      --shadow:0 18px 48px rgba(0,0,0,.25);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(50,132,170,.22), transparent 26%),
+        radial-gradient(circle at 84% 0%, rgba(59,170,171,.14), transparent 28%),
+        linear-gradient(135deg, var(--bg) 0%, #102f45 52%, var(--bg2) 100%);
+      min-height:100vh;
+    }
+    .wrap{max-width:1140px;margin:auto;padding:34px 24px 42px}
+    .hero{
+      position:relative;
+      overflow:hidden;
+      background:linear-gradient(180deg, rgba(20,56,79,.76), rgba(14,41,60,.72));
+      border:1px solid rgba(151,212,221,.18);
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      padding:28px 28px 26px;
+      backdrop-filter: blur(8px);
+    }
+    .hero::before{
+      content:"";
+      position:absolute;inset:auto -90px -90px auto;
+      width:250px;height:250px;border-radius:50%;
+      background:radial-gradient(circle, rgba(72,203,207,.22), transparent 70%);
+      pointer-events:none;
+    }
+    .hero-top{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:18px;min-width:0}
+    .brand-mark{
+      width:86px;height:86px;border-radius:22px;
+      display:grid;place-items:center;
+      background:linear-gradient(180deg,#f6ffff 0%, #e7f5f7 100%);
+      box-shadow:inset 0 0 0 1px rgba(22,56,79,.08), 0 10px 24px rgba(0,0,0,.15);
+      flex:0 0 auto;
+    }
+    .uror-logo{
+      font-weight:900;
+      font-size:2.3rem;
+      letter-spacing:-.08em;
+      line-height:1;
+      transform:translateY(-1px);
+      user-select:none;
+      white-space:nowrap;
+    }
+    .uror-logo .u,.uror-logo .o,.uror-logo .plus{color:var(--brand-navy)}
+    .uror-logo .r{color:var(--brand-teal)}
+    .brand-copy small{
+      display:block;
+      color:#9fd4da;
+      text-transform:uppercase;
+      font-size:.78rem;
+      font-weight:800;
+      letter-spacing:.18em;
+      margin-bottom:8px;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(2.2rem,5vw,4.1rem);
+      line-height:1.02;
+      letter-spacing:-.05em;
+      text-wrap:balance;
+    }
+    .hero-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:10px 14px;border-radius:999px;
+      background:rgba(103,222,210,.1);
+      color:#dffaf7;border:1px solid rgba(103,222,210,.24);
+      font-size:.9rem;font-weight:700;
+      white-space:nowrap;
+    }
+    .hero-badge .dot{width:8px;height:8px;border-radius:999px;background:var(--brand-teal-soft);box-shadow:0 0 0 6px rgba(115,227,222,.12)}
+    .intro{
+      max-width:760px;
+      margin:24px 0 6px;
+      color:var(--muted);
+      font-size:1.18rem;
+      line-height:1.62;
+    }
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:28px}
+    .card{
+      position:relative;
+      display:flex;flex-direction:column;
+      background:linear-gradient(180deg, rgba(19,51,74,.96), rgba(17,46,68,.96));
+      border:1px solid var(--line);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      min-height:100%;
+    }
+    .art{
+      position:relative;
+      min-height:220px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(60,186,191,.14), transparent 30%),
+        linear-gradient(180deg, rgba(10,37,55,.95), rgba(14,43,65,.9));
+      border-bottom:1px solid rgba(155,212,222,.12);
+      display:grid;place-items:center;
+      padding:24px;
+    }
+    .card-body{padding:24px 24px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+    .eyebrow{color:#8bcfd6;font-size:.78rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .title{font-size:2rem;line-height:1.02;letter-spacing:-.04em;margin:0}
+    .meta{color:#9fc4d1;font-size:1rem;margin-top:-2px}
+    .desc{color:#cbe0e7;font-size:1rem;line-height:1.65;margin:2px 0 0;flex:1}
+    .cta{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      width:100%;margin-top:6px;
+      text-decoration:none;font-weight:900;
+      background:var(--button);color:var(--button-text);
+      padding:15px 18px;border-radius:16px;
+      box-shadow:0 8px 20px rgba(74,219,207,.18);
+      transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .cta:hover{transform:translateY(-1px);background:#83ece2;box-shadow:0 14px 28px rgba(74,219,207,.24)}
+    .cta:focus-visible,.link:focus-visible{outline:3px solid white;outline-offset:4px}
+    .chip{
+      position:absolute;top:18px;left:18px;z-index:2;
+      display:inline-flex;align-items:center;gap:7px;
+      padding:8px 12px;border-radius:999px;
+      font-size:.8rem;font-weight:800;
+      color:#dff8f7;background:rgba(8,27,40,.72);border:1px solid rgba(146,211,221,.22);
+      backdrop-filter:blur(6px)
+    }
+    .chip svg{width:15px;height:15px;opacity:.95}
+    .tip{
+      margin-top:26px;padding:16px 18px;border-radius:18px;
+      background:rgba(16,46,68,.72);border:1px solid var(--line);
+      color:#c9dfe7;font-size:.97rem;line-height:1.7;
+    }
+    footer{
+      margin-top:22px;padding:8px 4px 0;
+      color:var(--soft);font-size:.92rem;
+      display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap
+    }
+    .art svg{width:min(100%, 290px);height:auto;display:block}
+    .kidney-shadow,.prostate-shadow{filter:drop-shadow(0 12px 20px rgba(0,0,0,.18))}
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+      .art{min-height:195px}
+    }
+    @media (max-width: 560px){
+      .wrap{padding:16px 14px 24px}
+      .hero{padding:18px 16px 18px;border-radius:24px}
+      .brand-mark{width:66px;height:66px;border-radius:18px}
+      .uror-logo{font-size:1.84rem}
+      h1{font-size:2rem}
+      .intro{font-size:1rem;margin-top:16px}
+      .card{border-radius:22px}
+      .art{min-height:160px;padding:18px}
+      .card-body{padding:18px 16px 16px}
+      .title{font-size:1.65rem}
+      .desc,.meta{font-size:.95rem}
+      .hero-badge{font-size:.8rem;padding:8px 10px}
+      footer{font-size:.82rem}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <div class="uror-logo"><span class="u">U</span><span class="o">ro</span><span class="r">R</span><span class="plus">+</span></div>
+          </div>
+          <div class="brand-copy">
+            <small>Biblioteca interactiva</small>
+            <h1>Atlas de anatomía urológica 3D</h1>
+          </div>
+        </div>
+        <div class="hero-badge"><span class="dot"></span> Portal de atlas UroR+</div>
+      </div>
+
+      <p class="intro">
+        Explora la anatomía urológica de forma interactiva. Elige un órgano para acceder a sus modelos
+        <strong>didáctico</strong> y <strong>anatómico</strong> en un entorno visual más limpio, profesional y fácil de navegar.
+      </p>
+    </section>
+
+    <section class="grid" aria-label="Atlas disponibles">
+      <article class="card">
+        <div class="art">
+          <div class="chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M7 7.5c-2.4 1.3-4 3.7-4 6.5 0 4.3 4.2 7 9 7s9-2.7 9-7c0-2.8-1.6-5.2-4-6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 5c-3.9-2.7-8 .2-8 4.3 0 4 3.3 5.9 8 8.8 4.7-2.9 8-4.8 8-8.8C20 5.2 15.9 2.3 12 5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Atlas 3D
+          </div>
+          <svg viewBox="0 0 320 210" class="prostate-shadow" aria-hidden="true">
+            <defs>
+              <linearGradient id="proOuter" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#d7a18f"/>
+                <stop offset="1" stop-color="#b87567"/>
+              </linearGradient>
+              <linearGradient id="proMid" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#8bc0c9"/>
+                <stop offset="1" stop-color="#5f97a3"/>
+              </linearGradient>
+              <linearGradient id="proCore" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#eed39f"/>
+                <stop offset="1" stop-color="#d4b170"/>
+              </linearGradient>
+            </defs>
+            <path d="M160 30c-26-22-55-30-80-19-24 10-39 34-39 62 0 22 9 42 28 58 20 17 50 31 91 51 41-20 71-34 91-51 19-16 28-36 28-58 0-28-15-52-39-62-25-11-54-3-80 19Z" fill="url(#proOuter)" stroke="#f4c8b8" stroke-width="4"/>
+            <path d="M160 48c-18-16-41-21-59-13-18 8-29 24-29 45 0 16 7 31 20 43 14 13 36 24 68 40 32-16 54-27 68-40 13-12 20-27 20-43 0-21-11-37-29-45-18-8-41-3-59 13Z" fill="url(#proMid)"/>
+            <path d="M160 54c-13-8-25-11-36-8-19 5-29 23-25 45 4 21 23 36 61 59 38-23 57-38 61-59 4-22-6-40-25-45-11-3-23 0-36 8Z" fill="url(#proCore)"/>
+            <path d="M160 12v178" stroke="#f5e8d4" stroke-width="10" stroke-linecap="round"/>
+            <path d="M160 15v176" stroke="#d9c7af" stroke-width="2" opacity=".35"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="eyebrow">Próstata</div>
+          <h2 class="title">Atlas prostático</h2>
+          <div class="meta">Zonas de McNeal</div>
+          <p class="desc">Explora las zonas prostáticas y sus relaciones anatómicas mediante el visor interactivo ya publicado de UroR+.</p>
+          <a class="cta" href="https://jbaldeon61-eng.github.io/urorplus/">Explorar próstata <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="art">
+          <div class="chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 4c-3.4-2.7-8-.5-8 4.2 0 6.2 8 11.8 8 11.8s8-5.6 8-11.8C20 3.5 15.4 1.3 12 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Riñón izquierdo
+          </div>
+          <svg viewBox="0 0 320 210" class="kidney-shadow" aria-hidden="true">
+            <defs>
+              <linearGradient id="kidneyBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#d79d8b"/>
+                <stop offset="1" stop-color="#bc7466"/>
+              </linearGradient>
+            </defs>
+            <path d="M185 22c-49-10-87 17-87 70 0 34 12 63 33 82 19 17 42 23 61 17 18-6 27-18 27-33 0-14-7-25-20-35-18-13-23-24-23-37 0-14 7-28 24-44 15-15 10-17-15-20Z" fill="url(#kidneyBody)" stroke="#f2c4b2" stroke-width="4"/>
+            <g fill="#ebc6a8">
+              <path d="M129 47l34 18-2 26-34-31Z"/>
+              <path d="M113 74l42 8-2 22-40-18Z"/>
+              <path d="M112 108l42-2-6 24-36-10Z"/>
+              <path d="M126 143l32-15-6 24-26 14Z"/>
+            </g>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M171 74h74" stroke="#e66d6b" stroke-width="8"/>
+              <path d="M171 92h70" stroke="#79b8e3" stroke-width="8"/>
+              <path d="M168 80c-13 0-23 10-30 24" stroke="#e66d6b" stroke-width="8"/>
+              <path d="M170 96c-16 0-27 14-36 33" stroke="#79b8e3" stroke-width="8"/>
+              <path d="M173 87c25 13 34 43 31 97" stroke="#f1cb78" stroke-width="10"/>
+            </g>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="eyebrow">Riñón izquierdo</div>
+          <h2 class="title">Atlas renal</h2>
+          <div class="meta">Anatomía renal y vascular</div>
+          <p class="desc">Recorre el parénquima, el sistema colector y la jerarquía vascular del riñón izquierdo en sus versiones didáctica y anatómica.</p>
+          <a class="cta" href="atlas-renal/">Explorar riñón <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </section>
+
+    <div class="tip">
+      <strong>Consejo:</strong> cada visor se abre por separado para mejorar el rendimiento. El atlas renal anatómico necesita más memoria que el didáctico; si el navegador interno de Instagram falla, ábrelo en Chrome o Safari actualizado.
+    </div>
+
+    <footer>
+      <span>UroR+ · Dr. Julio Baldeón</span>
+      <span>Biblioteca anatómica interactiva · Material educativo</span>
+    </footer>
+  </main>
+</body>
+</html>
