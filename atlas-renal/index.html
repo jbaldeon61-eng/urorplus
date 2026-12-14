@@ -6,6 +6,49 @@
 </style></head><body><header class="toolbar"><div class="brand"><img class="brand-logo" alt="UroR+" src="../uror-logo.png" width="660" height="306"><small>Atlas renal 3D</small><a href="../portal-prueba.html">← Biblioteca</a></div><div class="tabs" role="tablist" aria-label="Edición del atlas"><button type="button" id="tab-didactica" role="tab" aria-controls="panel" aria-selected="true" data-mode="didactica">Versión didáctica</button><button type="button" id="tab-anatomica" role="tab" aria-controls="panel" aria-selected="false" data-mode="anatomica" tabindex="-1">Versión anatómica</button></div></header><main class="viewport" id="panel" role="tabpanel" aria-labelledby="tab-didactica"><div id="status" class="status" role="status" aria-live="polite"><div id="spinner" class="spinner"></div><strong id="message">Preparando el atlas…</strong><progress id="progress" max="100" value="0" hidden aria-label="Descarga del modelo"></progress><p id="detail">Solo se abre el modelo seleccionado.</p><button type="button" id="retry" hidden>Reintentar</button></div></main><noscript>Activa JavaScript para utilizar el atlas interactivo.</noscript><script>(()=>{'use strict';
 const manifest={"didactica":{"version":"V5.9.13","bytes":22533826,"originalBytes":40737068,"originalSha256":"956b4799fb393d82cbb31923f3abf94365d7f356356cdfdee75fe6a35e5c7bc7","parts":[{"url":"datos/didactica-v5-9-13-01.bin","bytes":20971520,"sha256":"3b2877f85dbc33e26da42186f1f531faa30a4ede3102e9320889f24f4f37e601"},{"url":"datos/didactica-v5-9-13-02.bin","bytes":1562306,"sha256":"69e1bfff2421c630c7c035ad6a7ca991cf89209cfa212a2cff88571351433f10"}]},"anatomica":{"version":"V7.48","bytes":135900013,"originalBytes":186690361,"originalSha256":"a621a41f11bfa76947793ab79345183592a67f7f69870e5463638bd3e8bd23ec","parts":[{"url":"datos/anatomica-v7-48-01.bin","bytes":20971520,"sha256":"2c85cd06d4cabe4a5453b096f26cffcac8797dd27c754f3d428906a4c5cfbede"},{"url":"datos/anatomica-v7-48-02.bin","bytes":20971520,"sha256":"9d14c5987a4350178e40fe0099a5e6b7e5fb3c9582c38c5058fdbff7e109dc20"},{"url":"datos/anatomica-v7-48-03.bin","bytes":20971520,"sha256":"b650c0b261b8c6e900e208e43a45f760662499239233c6c95c4d05ff3f2d9f56"},{"url":"datos/anatomica-v7-48-04.bin","bytes":20971520,"sha256":"5ca39eb17b836924efb3d6b0ec8ba7b80e54f9598d70e178303009a9c78d1c3f"},{"url":"datos/anatomica-v7-48-05.bin","bytes":20971520,"sha256":"de9dbfb95f28b3cbd11c61c3aeb66926fb5018e2bd1e3d5a22df1d43346e0a6a"},{"url":"datos/anatomica-v7-48-06.bin","bytes":20971520,"sha256":"80e39887d82575725d8fa75e835912200c5d33dba570dccc681898b6c9518909"},{"url":"datos/anatomica-v7-48-07.bin","bytes":10070893,"sha256":"5d4fa9dc7d1700fc6e6b55be20ce3d6218a71a35e82f869196d6defdec16135b"}]}}, names={didactica:'Versión didáctica',anatomica:'Versión anatómica'}, tabs=[...document.querySelectorAll('[role=tab]')], panel=document.getElementById('panel'), status=document.getElementById('status'), message=document.getElementById('message'), detail=document.getElementById('detail'), spinner=document.getElementById('spinner'), retry=document.getElementById('retry'), progress=document.getElementById('progress');
 let active=null,frame=null,url=null,generation=0,controller=null;
+function renalMobileCut(frame){
+  try {
+    const d=frame.contentDocument,w=frame.contentWindow;
+    if(!d||!w||d.getElementById('uror-renal-mobile-style'))return;
+    const range=d.querySelector('input#cut[type="range"]'),button=d.querySelector('#modes [data-mode="cut"]'),stage=d.querySelector('.stage');
+    if(!range||!button||!stage)return;
+    const original=range.closest('.slider')?.parentElement;
+    if(!original||!original.querySelector('#cutLabel')||!original.querySelector('#prev')||!original.querySelector('#next'))return;
+    const anchor=d.createComment('Original renal cut controls');original.before(anchor);
+    const css=d.createElement('style');css.id='uror-renal-mobile-style';
+    css.textContent=`#uror-renal-cut-dock[hidden]{display:none!important}
+@media(max-width:760px),(pointer:coarse) and (max-width:1024px){
+body.uror-renal-cut-mobile{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
+body.uror-renal-cut-mobile #gl{height:clamp(230px,47dvh,400px)!important;min-height:0!important}
+#uror-renal-cut-dock{position:fixed;z-index:10000;left:0;right:0;bottom:0;background:#102b40;color:#f1f8fa;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px #102b402e;border-top:2px solid #25b9b5;box-sizing:border-box}
+#uror-renal-cut-dock .label{color:#d7e9ef!important;font-size:12px;margin-bottom:3px}
+#uror-renal-cut-dock .label strong{color:#86e3d9!important}
+#uror-renal-cut-dock .slider{display:flex!important;flex-wrap:nowrap!important;gap:7px;align-items:center}
+#uror-renal-cut-dock .slider + .slider{margin-top:4px}
+#uror-renal-cut-dock button{min-width:36px;min-height:34px;padding:4px 7px;background:#1a4359!important;color:#f1f8fa!important;border:1px solid #527c8c!important;border-radius:7px;font-size:13px;flex-shrink:0}
+#uror-renal-cut-dock #prev,#uror-renal-cut-dock #next{width:44px;height:44px;font-size:21px}
+#uror-renal-cut-dock #cut{width:auto!important;min-width:0!important;flex:1!important;height:38px;accent-color:#52d5cc;touch-action:pan-x;margin:0}
+#uror-renal-cut-dock [data-pos]{flex:1;min-width:0}
+}`;
+    d.head.append(css);
+    const dock=d.createElement('div');dock.id='uror-renal-cut-dock';dock.hidden=true;dock.setAttribute('role','region');dock.setAttribute('aria-label','Control del corte progresivo renal');d.body.append(dock);
+    const mq=w.matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1024px)');
+    let enabled=false;
+    function sync(){
+      const active=mq.matches&&(button.classList.contains('active')||button.getAttribute('aria-pressed')==='true');
+      if(active===enabled)return;
+      enabled=active;
+      if(active){dock.append(original);dock.hidden=false;d.body.classList.add('uror-renal-cut-mobile');stage.scrollIntoView({block:'start',behavior:'auto'});}
+      else{anchor.after(original);dock.hidden=true;d.body.classList.remove('uror-renal-cut-mobile');}
+      w.dispatchEvent(new w.Event('resize'));
+    }
+    const observer=new w.MutationObserver(sync);
+    observer.observe(button,{attributes:true,attributeFilter:['class','aria-pressed']});
+    if(mq.addEventListener)mq.addEventListener('change',sync);else mq.addListener(sync);
+    sync();
+  } catch(e){console.warn('UroR+ mobile cut layout:',e);}
+}
+
 function release(){controller?.abort();controller=null;frame?.remove();frame=null;if(url){URL.revokeObjectURL(url);url=null;}}
 function show(msg,desc,error=false){status.hidden=false;message.textContent=msg;detail.textContent=desc;spinner.hidden=error;retry.hidden=!error;if(error)progress.hidden=true;}
 async function source(mode,signal,ticket){
@@ -28,6 +71,6 @@ async function select(mode,force=false){if(!Object.hasOwn(names,mode)||(!force&&
  for(const tab of tabs){const on=tab.dataset.mode===mode;tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;}
  panel.setAttribute('aria-labelledby','tab-'+mode);progress.hidden=true;
  show('Abriendo '+names[mode].toLowerCase()+'…','Solo se descarga el modelo seleccionado.');
- try{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(ticket!==generation)return;const src=await source(mode,signal,ticket);if(ticket!==generation){URL.revokeObjectURL(src);return;}url=src;progress.hidden=true;show('Inicializando el visor 3D…','Preparando la geometría original.');const f=document.createElement('iframe');frame=f;f.title=names[mode];f.addEventListener('load',()=>{if(ticket===generation&&frame===f)status.hidden=true;});f.addEventListener('error',()=>{if(ticket===generation)show('No se pudo abrir el modelo','Vuelve a intentarlo.',true);});f.src=src;panel.appendChild(f);}catch(e){if(ticket!==generation||signal.aborted)return;show('No se pudo abrir el modelo',e.message||'Reintenta en un navegador actualizado.',true);}}
+ try{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(ticket!==generation)return;const src=await source(mode,signal,ticket);if(ticket!==generation){URL.revokeObjectURL(src);return;}url=src;progress.hidden=true;show('Inicializando el visor 3D…','Preparando la geometría original.');const f=document.createElement('iframe');frame=f;f.title=names[mode];f.addEventListener('load',()=>{if(ticket===generation&&frame===f){if(mode==='anatomica')renalMobileCut(f);status.hidden=true;}});f.addEventListener('error',()=>{if(ticket===generation)show('No se pudo abrir el modelo','Vuelve a intentarlo.',true);});f.src=src;panel.appendChild(f);}catch(e){if(ticket!==generation||signal.aborted)return;show('No se pudo abrir el modelo',e.message||'Reintenta en un navegador actualizado.',true);}}
  for(const tab of tabs){tab.addEventListener('click',()=>select(tab.dataset.mode));tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?1:1-tabs.indexOf(tab);tabs[n].focus();select(tabs[n].dataset.mode);});}
  retry.addEventListener('click',()=>select(active,true));window.addEventListener('pagehide',release);window.addEventListener('pageshow',e=>{if(e.persisted)select(active||'didactica',true);});select(new URLSearchParams(location.search).get('modo')==='anatomica'?'anatomica':'didactica');})();</script></body></html>
