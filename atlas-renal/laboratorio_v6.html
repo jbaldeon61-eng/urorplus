@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UroR+ | Laboratorio renal V6.0</title>
+<style>body{font:16px system-ui;background:#e0efef;color:#15374d;padding:24px}a{color:#126f73}</style>
+<h1>UroR+ · Laboratorio renal V6.0</h1><p id="status">Preparando una copia experimental del visor V5…</p>
+<p><a href="movil_v5.html">Abrir versión estable</a></p>
+<script>
+(async()=>{
+const motor=new URLSearchParams(location.search).get('motor')==='v5'?'v5':'v6';
+const changes=[["if(dt>35&&dt<150){urorSlow++;urorQuick=0;}","if(dt>100&&dt<1000){urorSlow+=3;urorQuick=0;}else if(dt>35&&dt<1000){urorSlow++;urorQuick=0;}"]];
+const diagnostic=[["function urorMove(){if(!urorMotion){","let urorBench=[];function urorMove(){if(!urorMotion){urorBench=[];"],["if(urorLastFrame){const dt=ts-urorLastFrame;","if(urorLastFrame){const dt=ts-urorLastFrame;if(dt>0&&dt<1000)urorBench.push(dt);"],["urorMotion=false;urorLastFrame=0;draw3D();","urorMotion=false;urorLastFrame=0;if(urorBench.length>=3){const a=urorBench.slice().sort((x,y)=>x-y),mean=a.reduce((x,y)=>x+y,0)/a.length,p95=a[Math.ceil(a.length*.95)-1];urorBenchLabel.textContent=mode+' | '+(1000/mean).toFixed(1)+' fps de solicitud | p95 '+p95.toFixed(0)+' ms | n='+a.length+' | escala '+urorScales[urorScaleIndex];}draw3D();"],["canvas.before(urorButton);","canvas.before(urorButton);const urorBenchLabel=document.createElement('small');urorBenchLabel.style.cssText='display:block;margin:4px 8px;color:#36596b;font-size:11px';urorBenchLabel.textContent='Laboratorio: gira el modelo y suelta para medir el intervalo de renderizado.';urorButton.after(urorBenchLabel);"]];
+const status=document.getElementById('status');
+try{
+const res=await fetch('movil_v5.html',{cache:'default'});
+if(!res.ok)throw Error('No se pudo obtener V5: HTTP '+res.status);
+let source=await res.text();
+for(const [before,after] of [...(motor==='v6'?changes:[]),...diagnostic]){
+const first=source.indexOf(before);
+if(first<0||source.indexOf(before,first+before.length)>=0)throw Error('La fuente V5 no coincide con el laboratorio; no se aplicaron cambios.');
+source=source.slice(0,first)+after+source.slice(first+before.length);
+}
+source=source.replace('Atlas renal 3D · Móvil V5','Atlas renal 3D · Laboratorio '+motor.toUpperCase());
+source=source.replace('<small>Atlas renal 3D</small>','<small>Atlas renal 3D · '+motor.toUpperCase()+'</small>');
+document.open();document.write(source);document.close();
+}catch(e){status.textContent=e.message+' · La versión estable permanece disponible.';}
+})();
+</script></html>
