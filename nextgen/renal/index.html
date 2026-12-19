@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UroR+ · Atlas renal 3D NG 1.4 · Dr. Julio Baldeón</title>
+<meta name="theme-color" content="#081722">
+<link rel="stylesheet" href="src/atlas.css">
+</head>
+<body>
+<header><div class="brand"><img alt="UroR+" src="assets/uror-logo.png"><div><strong>Atlas renal <b>3D</b></strong><small>Dr. Julio Baldeón</small></div></div>
+<div class="tabs"><button data-ed="d">Didáctico</button><button data-ed="a">Anatómico</button></div>
+<div class="tools"><button id="quality" data-open="prefs" aria-label="Ajustes"><i data-icon="sliders"></i><span>Automático</span></button><button data-open="info" aria-label="Información"><i data-icon="info"></i></button><button id="full" aria-label="Pantalla completa"><i data-icon="full"></i></button></div></header>
+<main>
+<aside id="modes"><div class="phead"><h2>Explorar</h2><button data-close>×</button></div><nav id="viewList"></nav><div class="bottomNote" id="note"></div></aside>
+<section id="scene"><div class="sceneTitle"><small>RIÑÓN IZQUIERDO</small><h1></h1></div>
+<canvas id="gl" tabindex="0" aria-label="Riñón en 3D. Arrastra para girar."></canvas><svg id="marks"></svg>
+<button class="floating" data-cam="home" title="Centrar"><i data-icon="home"></i></button>
+<div id="scaleBox"><div id="bar"></div>10 mm</div><div id="orient"><svg viewBox="0 0 60 54"></svg><small></small></div>
+<div class="navTools"><button data-cam="home" title="Centrar"><i data-icon="home"></i></button><button title="Giro automático" data-cam="rotate"><i data-icon="rotate"></i></button><button title="Girar 180°" data-cam="flip"><i data-icon="flip"></i></button><span></span><button data-cam="minus">−</button><button data-cam="plus">+</button><span></span><button data-names title="Nombres"><i data-icon="tag"></i></button><button data-cam="zen" title="Solo modelo"><i data-icon="full"></i></button></div>
+<div id="stageDock" hidden></div><div id="readDock" hidden></div><div id="axisCard" hidden></div>
+<div id="levelFloat" hidden><button data-levelstep="-1" aria-label="Anterior">‹</button><button id="activeLevel" data-open="layers"></button><button data-levelstep="1" aria-label="Siguiente">›</button></div>
+<div id="cutDock" hidden><div class="sliceModes"><button data-cutview="3">Tejido</button><button data-cutview="15">Vasos</button><button data-cutview="19">Bertin</button><span id="planeRead"></span></div><div><button data-axis="2">Longitudinal</button><button data-axis="1">Transversal</button><button data-axis="0">Ortogonal</button><button id="reverse" title="Invertir"><i data-icon="flip"></i></button></div>
+<div><button data-step="-1">−</button><input id="cut" type="range" min="0" max="100" step="0.01" aria-label="Posición del corte"><button data-step="1">+</button><output id="pos"></output><button id="see2D">2D</button></div></div>
+<div id="loading">Preparando el modelo…</div><div id="inspect" role="status" hidden></div><div id="toast" hidden></div><div id="meter" hidden></div><button id="back" data-cam="zen" hidden>Mostrar controles</button>
+<div id="problem" hidden><h2>Visor detenido</h2><p id="why"></p><button onclick="location.reload()">Reintentar</button><button data-open="prefs">Ajustes</button></div></section>
+<aside id="layers"><div class="phead"><h2>Capas</h2><button data-reset>Restaurar</button><button data-close>×</button></div><div id="focus"></div><div id="controls"></div><section id="slicePanel" hidden><div class="row"><h3>Corte 2D</h3><small id="sliceNo"></small></div><canvas id="slice"></canvas><div id="sliceOptions"></div></section><div id="regionPanel"></div></aside>
+</main>
+<footer><span>Arrastra para girar &nbsp; · &nbsp; Rueda para ampliar &nbsp; · &nbsp; Mayús + arrastre para desplazar</span><span id="status"></span></footer>
+<nav id="mobileNav"><button data-open="modes"><i data-icon="views"></i>Vistas</button><button data-open="layers"><i data-icon="layers"></i>Capas</button><button data-names><i data-icon="tag"></i>Nombres</button><button data-open="camera"><i data-icon="rotate"></i>Cámara</button><button data-open="prefs"><i data-icon="sliders"></i>Ajustes</button></nav>
+<div id="scrim" data-close hidden></div>
+<aside id="prefs" class="dialog" hidden><div class="phead"><h2>Ajustes</h2><button data-close>×</button></div><div id="settings"></div></aside>
+<aside id="camera" class="dialog" hidden><div class="phead"><h2>Cámara</h2><button data-close>×</button></div><div id="cameraTools"></div></aside>
+<aside id="reference" class="dialog" hidden><div class="phead"><h2>Cortes del espécimen</h2><button data-close>×</button></div>
+<div id="refGrid"><section><div class="chips"><button data-series="p">Regiones</button><button data-series="f">Fragmentos</button></div>
+<div class="row"><button data-refstep="-1">‹</button><select id="refIndex" aria-label="Referencia"></select><button data-refstep="1">›</button></div>
+<div class="chips" id="angles"></div><canvas id="refCanvas"></canvas>
+<div class="row"><small id="refDim"></small><label><input type="checkbox" id="refPoints" checked> Marcas</label></div></section>
+<section><h3 id="refTitle"></h3><div class="note" id="refDesc"></div><div id="refOptions"></div><p class="note">Los contornos de la corteza provienen de la máscara registrada. Los demás corresponden a las interpretaciones del atlas. Los puentes y ramas ilustrativas se omiten aquí.</p>
+<button id="locate" class="cta">Ir al corte del modelo</button><p class="note">LADAF‑2020‑27 · HiP-CT de riñón izquierdo. Reformateo con interpolación lineal y ventana fija. Solo para docencia.</p></section></div></aside>
+<aside id="info" class="dialog" hidden><div class="phead"><h2>UroR+ · Atlas renal 3D</h2><button data-close>×</button></div>
+<p>Dirección y creación del Dr. Julio Baldeón. Edición experimental NG 1.4.</p>
+<h3>Cómo explorar</h3><p>Gira con un dedo. Amplía y desplaza con dos. Toca una estructura para identificarla. El doble toque centra la cámara. Usa R para centrar, N para mostrar nombres y Escape para salir de los paneles.</p>
+<p>En las jerarquías, usa las flechas para cambiar de nivel. En el modelo anatómico, el selector de recorridos permite seguir un eje reconstruido. Toca una rama para ver su grupo y, si hay un único eje próximo del mismo nivel, usa «Seguir». La línea clara se superpone a la escena. La referencia de escala corresponde a la geometría del atlas.</p>
+<h3>Datos y límites</h3><p>El esquema didáctico representa diez unidades y cinco territorios orientativos. El modelo anatómico conserva el riñón izquierdo LADAF‑2020‑27, ex vivo. La corteza se ajustó a la máscara registrada. La superficie aproxima la cápsula. En la edición anatómica, el círculo turquesa de la revisión sitúa la región en el plano del atlas más próximo. La serie HiP-CT tiene un paso de 50,16 µm y el corte continuo del visor, 0,30096 mm.</p>
+<p>Las 14 regiones medulares son candidatas. P1 puede agrupar varias unidades. P5 carece de contacto directo con el colector. P5, P7 y P9 carecen de base delimitada. La cercanía al cáliz permite marcar polos papilares probables. La interfaz no demuestra la anatomía de una papila. Los nombres de los sectores del colector se asignan por posición. La serie abdominal disponible es arterial, sin fase excretora identificada.</p>
+<p>Los vasos, sus niveles y el colector son interpretaciones. Las ramas de NG 1.3 en ámbar son interpretativas en la edición anatómica e ilustrativas en la didáctica. Puedes ocultarlas en Capas. Las uniones de superficie se activan por separado. Para verlas en turquesa y las extensiones ilustrativas en violeta, activa «Distinguir reconstrucción» en Capas. La vista Red cortical incluye las extensiones. La corteza didáctica se separó de la envolvente para respetar la médula. Los vasos en el corte corresponden a la máscara basal y a las nuevas ramas. Las extensiones ilustrativas opcionales se ven en 3D. Quedan excluidos los 19 fragmentos sin continuidad demostrable. La posición hiliar se refiere al lado venoso del volumen. Evita el uso diagnóstico y la planificación de procedimientos con este modelo.</p>
+<p>La ventana de disección expone la cara interna de un reborde cortical ilustrativo. Su espesor es una elección de visualización. Para una sección plana utiliza Corte progresivo. La superficie representa la cápsula sin segmentarla por separado. El brillo de los ejes y el trazo amarillo son guías gráficas. La vecindad y la continuidad entre niveles no demuestran perfusión.</p><p>NG 1.4 distingue las divisiones arteriales y las tributarias hiliares según la geometría de partida. La asignación a un nivel es aproximada, especialmente en bifurcaciones. Los recorridos representan tramos reconstruidos. Los botones Proximal y Distal siguen conexiones explícitas. P1 a P14 indican proximidad geométrica estimada. Los cortes HiP-CT conservan las máscaras de referencia para comparar con el modelo nuevo. La vista Trayectos HiP-CT muestra por separado once señales tubulares de identidad incierta. Las fibras, los tonos y el borde del colector en el corte son ilustrativos.</p>
+<button class="cta" data-reference>Examinar cortes HiP-CT</button>
+<h3>Fuentes</h3><p><a href="https://doi.org/10.15151/ESRF-DC-572182553" target="_blank" rel="noopener">Human Organ Atlas · ESRF</a> y <a href="https://zenodo.org/records/18433676" target="_blank" rel="noopener">Zhou y colaboradores · corteza</a>. Datos adaptados por UroR+ bajo <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Sesiones md1252, md1290 y md1389.</p>
+<p>Las versiones históricas se conservan en el paquete técnico.</p></aside>
+<script src="src/data.js"></script><script src="src/mpr.js"></script><script id="decoder" src="src/decoder.js"></script><script id="decode" src="src/decode.js"></script><script src="src/assets.js"></script><script src="src/shaders.js"></script><script src="src/engine.js"></script><script src="src/slices.js"></script><script src="src/marks.js"></script><script src="src/icons.js"></script><script src="src/tracks.js"></script><script src="src/routes.js"></script><script src="src/branches.js"></script><script src="src/revision.js"></script><script src="src/explore.js"></script><script src="src/app.js"></script></body></html>
