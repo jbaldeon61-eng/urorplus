@@ -238,6 +238,6 @@
     </footer>
   </main>
 <script>
-(async()=>{const a=document.getElementById('renalLink');try{const r=await fetch('renal/index.html',{method:'HEAD',cache:'no-store'});if(!r.ok)throw Error();}catch(e){a.removeAttribute('href');a.style.opacity='.65';a.style.cursor='default';a.setAttribute('aria-disabled','true');a.textContent='NG 1.4 · pendiente de carga';}})();
+(async()=>{const a=document.getElementById('renalLink');try{const r=await fetch('renal/index.html',{cache:'no-store'});if(!r.ok)throw Error();const html=await r.text();const title=html.match(/<title>[^<]*<\/title>/i)?.[0]||'';const version=title.match(/NG\s+\d+\.\d+/i)?.[0];if(version){a.closest('.card-body').querySelector('.meta').textContent=version+' · Edición experimental';a.firstChild.textContent='Explorar riñón '+version+' ';}}catch(e){a.removeAttribute('href');a.style.opacity='.65';a.style.cursor='default';a.setAttribute('aria-disabled','true');a.textContent='Atlas renal · pendiente de carga';}})();
 </script></body>
 </html>
