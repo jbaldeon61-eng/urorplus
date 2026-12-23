@@ -33,13 +33,17 @@ function refreshRim() {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, nx, ny, 0, gl.RG, gl.UNSIGNED_BYTE, data);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
 }
+// Un único juego reutilizable de búferes para el tamaño del plano actual.
+let slicePixels;
+const sliceBlend=new Uint8Array(256);
 function refreshSlice() {
   if (rim()) return refreshRim();
   const d = cache.get(S.ed + 'Slice')?.volume;
   const field = cache.get(S.ed + 'Relief')?.volume;
   if (!d || !(cutting() || S.show2D || !gl) || (gl && cutting() && !field)) return;
   const wall = S.overlays & 12 && S.style === 0 ? cache.get(S.ed + 'Lumen')?.volume : null;
-  const key = [
+  const fastSlice=!!(gl && moving && S.style===0 && field && mobile() && current!=="layers" && !S.target && !S.automatic);
+  const key = [fastSlice,
     !!wall,
     S.ed,
     S.axis,
@@ -64,15 +68,17 @@ function refreshSlice() {
     H = S.axis === 1 ? Z : Y;
   if (picture.width !== W) picture.width = W;
   if (picture.height !== H) picture.height = H;
-  const image = ctx.createImageData(W, H),
-    out = image.data,
-    cap = new Uint8Array(out.length),
-    dist = new Uint8Array(out.length);
-  const lum = wall ? new Uint8Array(W * H * 2) : null;
+  if(!slicePixels || slicePixels.W!==W || slicePixels.H!==H){
+    slicePixels={W,H,image:ctx.createImageData(W,H),cap:new Uint8Array(W*H*4),dist:new Uint8Array(W*H*4),lum:new Uint8Array(W*H*2)};
+  }
+  const {image,cap,dist}=slicePixels,out=image.data,lum=wall?slicePixels.lum:null;
   const side = planeAt() < P ? -1 : 1,
     blend = Math.abs(planeAt() - P),
     stride = [1, X, X * Z][S.axis] * side;
-  const packedDistance = field || null;
+  const packedDistance=field||null;
+  if(packedDistance){
+    for(let i=0;i<256;i++)sliceBlend[i]=Math.round(17*((i>>4)*(1-blend)+(i&15)*blend));
+  }
   const tissue = [
       [0, 0, 0],
       [186, 87, 73],
@@ -132,7 +138,7 @@ function refreshSlice() {
         id = 16;
         marked = true;
       }
-      for (let i = 0; i < 3; i++) {
+      if(!fastSlice)for (let i = 0; i < 3; i++) {
         let c = col[i] * (S.style === 3 || marked ? 1 : clip(0.51 + v * 0.0033, 0.56, 1.29));
         if (!did() && S.style === 1) c = marked ? c * 0.55 + v * 0.45 : v;
         if (!did() && S.style === 2) c = marked ? c : 0.49 * c + 0.51 * v;
@@ -147,23 +153,23 @@ function refreshSlice() {
           s = packedDistance[2 * k + 1],
           t = blend ? packedDistance[(k + stride) * 2] : u,
           f = blend ? packedDistance[(k + stride) * 2 + 1] : s;
-        dist[j] = Math.round(17 * ((u >> 4) * (1 - blend) + (t >> 4) * blend));
-        dist[j + 1] = Math.round(17 * ((u & 15) * (1 - blend) + (t & 15) * blend));
-        dist[j + 2] = Math.round(17 * ((s >> 4) * (1 - blend) + (f >> 4) * blend));
-        dist[j + 3] = Math.round(17 * ((s & 15) * (1 - blend) + (f & 15) * blend));
-        if (lum) {
-          const a = wall[k],
-            b = blend ? wall[k + stride] : a;
-          lum[j >> 1] = Math.round(17 * ((a >> 4) * (1 - blend) + (b >> 4) * blend));
-          lum[(j >> 1) + 1] = Math.round(17 * ((a & 15) * (1 - blend) + (b & 15) * blend));
+        dist[j]=sliceBlend[(u&240)|(t>>4)];
+        dist[j+1]=sliceBlend[((u&15)<<4)|(t&15)];
+        dist[j+2]=sliceBlend[(s&240)|(f>>4)];
+        dist[j+3]=sliceBlend[((s&15)<<4)|(f&15)];
+        if(lum){
+          const a=wall[k],b=blend?wall[k+stride]:a;
+          lum[j>>1]=sliceBlend[(a&240)|(b>>4)];
+          lum[(j>>1)+1]=sliceBlend[((a&15)<<4)|(b&15)];
         }
-        if (S.style === 0 && (!marked || [13, 16, 17, 51, 52].includes(id))) {
+        if(fastSlice){cap[j]=id===14?203:id===40?246:v;cap[j+1]=id===14?161:id===40?193:r;cap[j+2]=0;}
+        if (!fastSlice && S.style === 0 && (!marked || [13, 16, 17, 51, 52].includes(id))) {
           cap[j] = v;
           cap[j + 1] = r;
         }
       }
     }
-  ctx.putImageData(image, 0, 0);
+  if(!fastSlice)ctx.putImageData(image, 0, 0);
   markTarget(H, 1);
   function markTarget(H, scale) {
     if (currentTarget()) {
@@ -193,7 +199,7 @@ function refreshSlice() {
       $('#sourceImg').dataset.id = nm;
       $('#sourceImg').src = packed
         ? 'data:image/jpeg;base64,' + document.getElementById('bin-' + nm).textContent
-        : 'assets/' + nm;
+        : 'assets/' + nm + '?v=1.6';
     }
   }
   if (!gl) return;

@@ -48,18 +48,25 @@ void main(){
  bool vessel=kind==5||kind==6||kind==8||kind==9;
  vec3 c=tint;
  float sheen=.0,rough=0.,mottle=0.,micro=0.,ao=material.y;
- if(vessel)c*=1.04-.05*float(level)/5.;
+ if(vessel){
+   c=mix(c,kind==5?vec3(.82,.123,.125):vec3(.143,.425,.79),isDid==0?.28:.08);
+   c*=1.035-.04*float(level)/5.;
+ }
+ if(kind==0)c=isDid==0?vec3(.704,.258,.202):vec3(.793,.328,.243);
+ if(kind==1&&backing==0)c=mix(c,vec3(.76,.328,.248),.53);
+ if(kind==10)c=vec3(.93,.726,.582);
+
  if(kind==2){
    float offset=fract(.61803399*float(region))-.5;
-   c=mix(vec3(.875,.506,.386),vec3(.99,.70,.514),.51+offset*.56);
+   c=mix(vec3(.76,.354,.286),vec3(1.,.696,.51),.46+offset*.59);
  }
  if(kind==3)c=vec3(.811,.391,.295);
- if(kind==4)c=vec3(1.,.827,.516);
+ if(kind==4)c=isDid==0?vec3(1.,.839,.583):vec3(1.,.832,.49);
  float pap=kind==2?smoothstep(.613,.938,material.x):0.;
  if(kind==2){
    bool uncertain=(isDid==0&&(region==5||region==7||region==9));
    if(uncertain)pap=0.;
-   c=mix(c,mark==1?vec3(.22,.95,.78):vec3(1.,.789,.598),pap*(mark==1?1.:.52));
+   c=mix(c,mark==1?vec3(1.,.865,.674):vec3(1.,.759,.557),pap*(mark==1?1.:.52));
  }
  if(isMotion==0){
   float silk=noise3(world*1.06);
@@ -74,30 +81,46 @@ void main(){
      vec3 u=v/(length(v)+.14);
      float ray=noise3(u*.86+.063*world)+.53*noise3(1.65*u+.14*world);
      float blend=(isDid==0&&(region==5||region==7||region==9))?.018:.122;
-     c*=1.+blend*ray;
+     float stria=noise3(2.33*u+.074*world)*.60+noise3(u*3.21+.11*world)*.40;
+     c*=1.+blend*(1.22*ray+1.22*stria);
+     c=mix(c,vec3(.973,.714,.569),.19*smoothstep(.35,1.45,length(v)));
+
      c=mix(c,c*vec3(1.075,1.086,1.09),1.-smoothstep(.02,.58,length(v)));
     }
-    c+=vec3(.056,.022,.011)*mottle;
+    c+=vec3(.044,.018,.008)*mottle;
+    if(kind==0||kind==1){
+      float grainA=noise3(world*2.7)+.57*noise3(world*6.15);
+      c*=1.+(isDid==1?.035:.087)*grainA;
+      c+=vec3(.066,.041,.03)*smoothstep(.22,.62,grainA);
+    }
+    if(kind==10)c+=vec3(.071,.066,.057)*noise3(world*vec3(2.55,.23,1.54));
+
    }else c*=1.+.054*silk+.032*mottle;
    vec3 jitter=vec3(micro,silk,noise3(world.yzx*4.5));
    n=normalize(n+jitter*(vessel?.021:kind==2?.016:.049));
   }
  }
- vec3 key=normalize(vec3(-.56,.78,.78));
+ vec3 key=normalize(vec3(-.71,.78,.83));
  vec3 rim=normalize(vec3(.8,.52,-.56));
  vec3 fill=normalize(vec3(.82,-.23,.68));
  float K=dot(n,key),F=max(0.,dot(n,fill)),R=max(0.,dot(n,rim));
  float edge=pow(1.-max(n.z,0.),3.);
- float wrap=vessel?.27:.38;
+ float wrap=vessel?.29:kind==2?.48:.46;
  vec3 irradiance=vec3(.23,.205,.21)+vec3(.85,.82,.78)*max(0.,(K+wrap)/(1.+wrap))+vec3(.16,.21,.275)*F;
  if(isMotion==0){
-  float gloss=vessel?32.:kind==4?22.:13.;
+  float gloss=vessel?28.:kind==4?19.:kind==10?44.:kind==2?10.:18.;
   vec3 h=normalize(key+vec3(0.,0.,1.));
   float nh=max(dot(n,h),0.);
   float lobe=pow(nh,gloss)*.55+pow(nh,gloss*3.45)*.35;
-  sheen=lobe*(vessel?.174:kind==4?.125:.081)+pow(max(dot(n,normalize(fill+vec3(0.,0.,1.))),0.),42.)*.065;
+  sheen=lobe*(vessel?.132:kind==4?.119:kind==10?.27:kind==0?.152:.065)+pow(max(dot(n,normalize(fill+vec3(0.,0.,1.))),0.),42.)*.065;
   if(pattern==1)sheen*=1.+.35*micro;
-  if(kind<=3)irradiance+=vec3(.135,.033,.014)*(1.-smoothstep(-.47,.28,K));
+  if(kind<=3){
+    float back=(1.-smoothstep(-.4,.33,K))*smoothstep(-.75,.11,K);
+    irradiance+=vec3(.23,.082,.04)*back;
+    sheen+=.052*pow(1.-clamp(dot(n,vec3(0.,0.,1.)),0.,1.),3.);
+  }
+  if(kind==4)irradiance+=vec3(.069,.027,.012)*(1.-K);
+
  }else sheen=pow(max(0.,dot(n,vec3(-.28,.36,.892))),18.)*.108;
  if(shade==1){irradiance=vec3(.18+.9*max(K,0.)+.22*F);ao*=ao;}
  if(shade==2){irradiance=vec3(.58+.48*max(K,0.));sheen=0.;edge=0.;R=0.;ao=1.;}
@@ -106,22 +129,19 @@ void main(){
    if(backing==1&&kind==1)irradiance*=.91;
  }
  c=c*irradiance*mix(.38,1.,ao)*power;
- c+=sheen*vec3(1.,.95,.895)+(.18*R*R+.064*edge)*vec3(.66,.92,1.);
+ c+=sheen*vec3(1.,.95,.895)+(.218*R*R+.056*edge)*vec3(.66,.92,1.);
  c=clamp(c*expose,0.,1.);
  int id=code+((kind==5||kind==6)?level:0);
- if(kind==2&&mark==1&&pap>.56)id=16;
- if(kind==4){
- if(isDid==1) id=world.y< -1.56&&world.x< -2.82?47:world.x< -2.61&&world.y< -.62?48:world.x< -1.65?45:world.y>1.35?43:world.y< -1.4?46:44;
- else id=world.x< -1.77&&world.y< -.95?47:world.x< -1.75?48:world.x< -1.04&&world.y>-.65&&world.y<.76?45:world.y>.70?43:world.y< -1.17?46:44;
- }
+ if(kind==2&&region>0&&region<=14)id=64+region;
+ if(kind==5&&isDid==1&&code==20&&level==2&&region>=1&&region<=5&&softGroup==0)id=230+region;
  if(softGroup==1){
    // La cobertura sólo afecta al aspecto del borde entre grupos. Los índices no cambian.
    float strength=1.;
    bool guided=(kind==5&&level>=3&&level<=5)||(kind==6&&level>=2&&level<=4);
    if(readAxis==1&&guided&&code<64&&reach==0.){
      float q=smoothstep(.17,.85,material.x);
-     strength=mix(.37,1.,q);
-     c*=.84+.16*q;
+     strength=mix(.71,1.,q);
+     c*=.926+.074*q;
    }
    if(guided&&isDid==0&&code<64&&readAxis==1)c=mix(c,kind==6?vec3(.37,.75,1.):vec3(1.,.37,.31),.22*material.x);
    if(reach>0.){
@@ -175,11 +195,13 @@ void main(){
    vec2 ds=(texture(field,at).rg*255.-128.)/25.;
    if(ds.x<0.||ds.y>0.)discard;
    float outer=band(ds.x,.8),lip=band(ds.x-1.,1.);
-   vec3 c=mix(vec3(.72,.285,.209),vec3(.88,.435,.27),smoothstep(0.,9.,ds.x));
+   vec3 c=mix(vec3(.855,.414,.30),vec3(.995,.633,.409),smoothstep(0.,9.,ds.x));
    float t=soften==1?noise3(pos3*.68)*.13+noise3(pos3*3.46)*.092+noise3(pos3*7.57)*.085:0.;
    c*=.98+.20*(.5-uv.y)+t-.26*outer+.16*lip;
-   c*=.68+.32*smoothstep(0.,3.,-ds.y);
+   c*=.76+.24*smoothstep(0.,3.,-ds.y);
    c+=vec3(.17,.091,.045)*band(ds.y+1.05,.77);
+   c+=vec3(.093,.066,.058)*band(ds.x-1.04,.44);
+   c*=1.-.19*band(ds.y+.14,.51);
    color=vec4(c*expose,paint==1?11./255.:rimOpacity);return;
  }
  vec4 dat=texture(img,at);
@@ -215,7 +237,7 @@ void main(){
  float q=isDid==1||code==14||code==40?0.:clamp((dat.r-.53),-.32,.31);
  float fib=.0;
  int id=code==15?15:11;
- vec3 cortex=mix(vec3(.57,.185,.148),vec3(.83,.36,.274),.62+.32*n+.32*t);
+ vec3 cortex=mix(vec3(.56,.178,.146),vec3(.821,.345,.25),.62+.32*n+.32*t);
  cortex*=1.+.067*v+.068*m+.065*n+.22*q;
  if(soften==1){
    float specks=smoothstep(.24,.46,noise3(pos3*7.4)+.26*m);
@@ -234,10 +256,14 @@ void main(){
   vec3 u=vtip/(length(vtip)+.12);
   if(soften==1&&region>0&&region<=14){
    float fade=(isDid==0&&(region==5||region==7||region==9))?.29:1.;
-   fib=(.215*noise3(.82*u+.043*pos3)+.14*noise3(u*1.79+.064*pos3)+.098*noise3(u*2.47+.073*pos3)) * fade;
+   fib=(.188*noise3(.82*u+.043*pos3)+.14*noise3(u*1.79+.064*pos3)+.098*noise3(u*2.47+.073*pos3)) * fade;
+  }
+  if(soften==1&&region>0&&region<=14&&!(isDid==0&&(region==5||region==7||region==9))){
+    vec3 ray=vtip/max(.18,length(vtip));
+    fib+=.143*noise3(2.7*ray+.031*pos3)+.099*noise3(ray*4.1+.074*pos3);
   }
   float base=smoothstep(.16,isDid==1?1.97:1.28,length(vtip));
-  vec3 med=mix(vec3(1.,.824,.652),vec3(.846,.501,.381),base);
+  vec3 med=mix(vec3(1.,.824,.652),vec3(.896,.565,.413),base);
   med*=1.+fib+.069*m+.078*v+.378*q;
   float border=band(d.y,.87);
   c=mix(cortex,med,smoothstep(-.29,.29,d.y));
@@ -252,9 +278,9 @@ void main(){
   if(s>.5)id=14;
  }
  if((features&2)!=0&&d.z>-.93){
-  float lum=smoothstep(.23,1.45,d.z);
-  vec3 wall=mix(vec3(1.,.887,.65),vec3(.588,.305,.117),lum);
-  wall*=1.+.038*n+.024*v+.035*m+.145*(a.z-b.z+f.z-g.z);
+  float lum=smoothstep(.25,1.31,d.z);
+  vec3 wall=mix(vec3(1.,.887,.65),vec3(.492,.223,.076),lum);
+  wall*=1.+.038*n+.024*v+.035*m+.125*(a.z-b.z+f.z-g.z);
   wall+=vec3(.098,.083,.048)*band(d.z-.44,.38);
   wall*=1.-.155*band(d.z-1.27,.61);
   c=mix(c,wall,smoothstep(-.22,.25,d.z));
@@ -274,7 +300,7 @@ void main(){
    if(sd>=0.)id=arterial?51:52;
  }
  if(code==13&&sd<0.&&!cup){
-   c=mix(c,vec3(.883,.455,.317)*(1.+.09*m+.093*n+.065*v),.73);
+   c=mix(c,vec3(.851,.392,.267)*(1.+.09*m+.093*n+.065*v),.73);
    c*=1.-.11*band(d.y+.6,.85);id=13;
  }else if(code==16||code==17){
    c=mix(c,code==17?vec3(1.,.86,.54):vec3(.21,.95,.82),code==17?.39:.84);
@@ -295,6 +321,15 @@ in vec2 uv;
 uniform highp sampler2D col[${n}],depth[${n}];
 uniform float alpha[${n}];
 uniform int respect,coverage,systemId;
+uniform highp sampler3D structures;
+uniform vec3 basis;
+uniform mat3 rot;
+uniform vec2 scale,pan;
+uniform float units;
+uniform int chosen,tracedName;
+uniform vec3 chosenLine[13];
+uniform float lineWidth;
+uniform int members[30];
 uniform vec2 pixel;
 uniform float shadow;
 layout(location=0) out vec4 result;
@@ -326,7 +361,41 @@ void main(){
  c=vec4(k*a[i].rgb,k)+(1.-k)*c;
  if(i==coverage||k>=.47||id==0.){id=code;pickedDepth=z[i];}
  }
- float dep=floor(pickedDepth*65535.+.5);result=c;ids=vec4(id,floor(dep/256.)/255.,mod(dep,256.)/255.,1.);
+ float dep=floor(pickedDepth*65535.+.5);int cls=int(id*255.+.5),sub=0;
+ if(cls>0){
+ vec3 p=transpose(rot)*vec3((2.*uv-1.-pan)/scale,8.-pickedDepth*16.);
+ int rr=0;
+ if(cls>=65&&cls<=78){rr=cls-64;cls=12;}
+ if(cls>=231&&cls<=235){sub=cls-30;cls=22;}
+ int a=cls%64;
+ if(a==40||a==10||a==11||a==12||a==16){
+  ivec4 reg=ivec4(texture(structures,((p-basis).xzy*units+.5)/vec3(textureSize(structures,0)))*255.+.5);
+  if(a==10)sub=reg.b;
+  if(a==11)sub=reg.a;
+  if(a==40)sub=reg.g;
+  if(a==12||a==16){
+    sub=(rr==0||reg.r%20==rr)?reg.r:60+rr;
+    if(sub>0&&a==16){a=12;cls=12;}
+  }
+ }
+ bool yes=chosen>0&&(chosen==a||chosen==sub||(chosen==194&&a==10)||(chosen==195&&a==56)||
+ (chosen>60&&chosen<=74&&a==12&&sub%20==chosen-60));
+ if(chosen>=155&&chosen<=157&&a==40&&sub>0){
+ for(int j=0;j<30;j++) if(members[j]==sub)yes=true;
+ }
+ if(yes&&tracedName>0){
+ float ds=500.;
+ for(int j=0;j<12;j++){
+ vec3 u=p-chosenLine[j],e=chosenLine[j+1]-chosenLine[j];
+ vec3 v=u-e*clamp(dot(u,e)/max(dot(e,e),1.e-9),0.,1.);
+ ds=min(ds,dot(v,v));
+ }
+ yes=(tracedName==2?cls/64==3:cls/64==0)&&ds<=lineWidth*lineWidth;
+ }
+ if(yes)c.rgb=mix(c.rgb,vec3(.32,1.,.82)*c.a,.34);
+ id=float(cls)/255.;
+ }
+ result=c;ids=vec4(id,floor(dep/256.)/255.,mod(dep,256.)/255.,float(sub)/255.);
 }`;
 }
 
@@ -349,6 +418,7 @@ void main(){
  vec3 p=position/5300.;
  vec3 q=rot*p;
  gl_Position=vec4(q.xy*scale+pan,-q.z*.125,1.);
+#ifndef FREE_ROTATION
  clipDist=cutAxis<0?-1.:(p[clamp(cutAxis,0,2)]-planeD)*float(cutSign);
  if(zone>0&&remote(p))clipDist+=24.;
  if(traced>0.){
@@ -360,6 +430,7 @@ void main(){
    }
    clipDist=max(clipDist,sqrt(d)-traced-.095);
  }
+#endif
  vec3 n=vec3(oct,1.-abs(oct.x)-abs(oct.y));
  if(n.z<0.)n.xy=(1.-abs(n.yx))*sign(n.xy+vec2(.00001));
  n=normalize(rot*n);
@@ -386,3 +457,12 @@ in vec4 ink;
 in float clipDist;
 out vec4 color;
 void main(){if(clipDist>.00018)discard;color=ink;}`;
+
+// El recorrido libre mantiene la misma proyección, normales y color. Evita el muestreo
+// de regiones y el descarte de fragmentos cuando no existe plano ni eje de inspección.
+const freeVS=gestureVS.replace('#version 300 es','#version 300 es\n#define FREE_ROTATION 1');
+const freeFS=`#version 300 es
+precision mediump float;
+in vec4 ink;
+out vec4 color;
+void main(){color=ink;}`;

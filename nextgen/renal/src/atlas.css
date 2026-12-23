@@ -2027,3 +2027,58 @@ body.zen,
     margin: 5px 0;
   }
 }
+
+/* Identificación anatómica */
+#marks .kidTag{pointer-events:all;cursor:pointer;touch-action:manipulation}
+#marks .kidTag:hover rect:first-of-type,#marks .kidTag:focus rect:first-of-type{stroke:#80ffed}
+#nameTools{position:absolute;right:15px;top:15px;display:flex;gap:7px;z-index:4}
+#nameTools button{border-radius:12px;min-height:38px;padding:7px 11px;background:#081f30d9;border:1px solid #35586c;gap:6px;font-size:13px}
+#nameTools .on,.choices15 button.on,.toggles15 button.on,#scope15 .on,.result15 button.on,.cardHead .on{background:#143e46;color:#6cf5e1;border-color:#347475}
+.zen #nameTools{display:none}
+#identifyPanel{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.choices15{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.choices15 button,.toggles15 button,#scope15 button,.goto15 button{border:1px solid #284658;background:#0d2535;border-radius:9px;padding:7px 10px;font-size:13px;min-height:34px;gap:6px}
+.choices15 button{min-height:39px}
+.choices15 svg,.cardHead svg,.result15 svg,#nameTools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.range15{display:flex;gap:10px;align-items:center;font-size:13px;margin:11px 0 0}
+.range15 input{flex:1;min-width:45px}
+#findName{box-sizing:border-box;width:100%;padding:11px 14px;border-radius:10px;background:#061922;border:1px solid #31576c;color:#edffff;font-size:16px}
+#findName::placeholder{color:#94b6c9}
+#scope15,.toggles15,.goto15{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:10px 0}
+#scope15 span{font-size:12px;color:#93cbce;margin-left:auto}
+#scope15 button,.toggles15 button,.goto15 button{font-size:12px;padding:6px 9px}
+.result15{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid #203b4b;gap:5px}
+.result15 button:first-child,.cardHead button:first-child{min-width:0;flex:1;text-align:left;display:flex;align-items:flex-start;flex-direction:column;padding:3px 0 3px 10px;gap:4px;border-left:2px solid var(--ink);border-radius:0}
+.result15 b,.cardHead b{font-weight:550;line-height:1.28;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.result15 small,.cardHead small{font-size:11px;color:#a9c4d3;white-space:normal}
+.result15 button:last-child,.cardHead button:not(:first-child){width:36px;min-width:36px;height:36px;padding:6px;color:#a3c6d7;font-size:21px}
+#nameCard{position:absolute;z-index:5;box-sizing:border-box;width:min(316px,calc(100% - 18px));background:#081e2ef5;color:#f4ffff;border:1px solid #39586a;box-shadow:0 6px 23px #0004;padding:10px;border-radius:14px;line-height:1.3;max-height:44%;overflow:auto;overscroll-behavior:contain}
+.cardHead,.quick15{display:flex;align-items:center;gap:4px}
+.cardHead button:first-child{padding-left:8px}
+.quick15{justify-content:space-between;font-size:11px;color:var(--ink);padding:3px 0 0 11px}
+.quick15 button{font-size:12px;color:#80ecdb;min-height:25px;padding:3px 7px}
+.story15{font-size:13px;color:#c4d9e4;line-height:1.44;padding:0 5px}
+.story15 p{margin:8px 0}
+#nameCard button.on,.result15 button.on{color:#63efde}
+@media(max-width:800px),(max-height:540px),(pointer:coarse) and (max-width:1100px){
+#nameTools{right:59px;top:12px}
+#nameTools button{min-height:40px;width:41px;padding:7px}
+#nameTools button span,#nameTools #names15{display:none}
+#nameCard{max-height:37%;padding:8px;width:min(303px,calc(100% - 18px))}
+.cardHead b{font-size:13px}
+#identifyPanel{max-height:78dvh}
+#identifyPanel .phead{z-index:2}
+}
+@media(max-height:480px) and (orientation:landscape){
+#nameTools{top:7px;right:55px}
+#nameCard{width:min(280px,46%);max-height:48%}
+#identifyPanel{max-height:96dvh}
+}
+
+#identifyPanel.dialog{background:#0c2130}
+
+.jump [data-axisnames15]{min-width:34px;padding:5px;color:#a2c6d8}
+[data-axisnames15][aria-pressed=true]{background:#124d51;color:#8dffe8;border-color:#39998b}
+.jump [data-axisnames15] svg,.cta[data-axisnames15] svg{width:18px;height:18px}
+@media(max-width:470px){#readDock .jump .lvName{font-size:12px;overflow-wrap:anywhere}.jump button{min-width:32px;padding:4px}#cutDock input[type=range]{min-height:28px;touch-action:none}#cutDock button:active,#stageDock button:active{background:#184e53}}
+@media(max-width:380px){.jump [data-switchtree] .glyph{display:none}.jump [data-switchtree]{min-width:28px}}

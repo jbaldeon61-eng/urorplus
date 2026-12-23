@@ -1,4 +1,15 @@
 // El número de fila pertenece al catálogo íntegro. Filtrar la lista nunca cambia el ID.
+const nearLevels16={"a":{"23":[true,true,true,true,false,true,false,true,false,true,true,true,true,true],"24":[true,true,true,true,true,true,false,true,false,true,true,true,true,true],"25":[true,true,true,true,true,true,false,true,false,true,true,true,true,true],"32":[true,true,true,true,true,true,true,true,true,true,true,true,true,true],"33":[true,true,true,true,true,true,false,true,false,true,true,true,true,true],"34":[true,true,true,true,true,true,false,true,false,true,true,true,true,true]},"d":{"23":[true,true,true,true,true,true,true,true,true,true],"24":[true,true,true,true,true,true,true,true,true,true],"25":[true,true,true,true,true,true,true,true,true,true],"32":[true,true,true,true,true,true,true,true,true,true],"33":[true,true,true,true,true,true,true,true,true,true],"34":[true,true,true,true,true,true,true,true,true,true]}};
+function regionNote16(count){
+  if(!S.region)return '';
+  const i=S.region,covered=nearLevels16[S.ed]?.[routeId()]?.[i-1];
+  const caveat=!did()&&[5,7,9].includes(i)?' Base y papila inciertas.':'';
+  const why=count ? '' : !S.additions&&branchList().some(t=>t[4]===i&&t[5]===2)
+    ?' Hay trayectos interpretativos ocultos por el filtro de origen.'
+    :covered===true?' Hay superficie de este nivel en la vecindad, sin eje individual asignado a esta región.'
+    :covered===false?' Sin superficie cercana en la malla de referencia de este nivel. El atlas no permite concluir que falten vasos en el órgano.':'';
+  return '<p class="note" data-region16>Proximidad estimada a P'+i+'. La vecindad no define un territorio.'+caveat+why+'</p>';
+}
 const routeId = () =>
   S.focus && S.focus !== 'both' && S.level >= 0 ? (S.focus === 'venous' ? 30 : 20) + S.level : 0;
 const catalogue = (id) => (did() ? DROUTES : ROUTES)[id] || [];
@@ -29,7 +40,7 @@ function goAxis(code) {
   }
   return false;
 }
-const routeSource = (r) =>
+const routeSource = (r) => r[5]===4?'Eje identificado en NG 1.5':
   r[5] === 2
     ? did()
       ? 'Rama didáctica'
@@ -93,7 +104,7 @@ function branchMenu() {
   }
   if (!area && !list.length) return '';
   return `<div class="traceMenu"><div class="row"><b>Recorridos del modelo</b><small>${keys.length}</small></div>
- ${area}${S.region ? '<p class="note">Proximidad estimada a P' + S.region + '. La vecindad no define un territorio.</p>' : ''}
+ ${area}${regionNote16(keys.length)}
  ${
    keys.length
      ? `<div class="row"><button data-skip="-1" aria-label="Recorrido anterior">‹</button>
@@ -141,6 +152,7 @@ function nearestBranch(id, i) {
   return found;
 }
 function focusBranch(n) {
+  clearChoice();
   if (n && hierarchy()) {
     S.method = 'inspect';
     S.ghost = 0;

@@ -11,7 +11,7 @@ async function bytes(file) {
     for (let i = 0; i < t.length; i++) t[i] = b.charCodeAt(i);
     return t.buffer;
   }
-  const r = await fetch('assets/' + file);
+  const r = await fetch('assets/' + file + '?v=1.6');
   if (!r.ok) throw Error('No se pudo cargar ' + file);
   return r.arrayBuffer();
 }
@@ -27,7 +27,7 @@ function initWorker() {
       ? $('#decoder').textContent + '\n' + $('#decode').textContent
       : 'importScripts(' +
         ['decoder', 'decode']
-          .map((n) => JSON.stringify(new URL('src/' + n + '.js', location.href).href))
+          .map((n) => JSON.stringify(new URL('src/' + n + '.js?v=1.6', location.href).href))
           .join(',') +
         ')';
     const url = URL.createObjectURL(new Blob([source], { type: 'application/javascript' }));

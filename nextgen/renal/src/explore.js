@@ -10,7 +10,7 @@ const stages = [
   [
     'Superficie y cápsula',
     { outer: 1 },
-    'La envolvente externa representa también la cápsula. No hay una máscara capsular independiente.',
+    'En Capas puedes activar la cápsula ilustrativa y regular su transparencia.',
   ],
   [
     'Corteza',
@@ -19,13 +19,13 @@ const stages = [
   ],
   [
     'Médula y columnas',
-    { outer: 0.28, medulla: 1, bertin: 0.64 },
+    { outer: 0.57, medulla: 1, bertin: 0.48 },
     'Las columnas de Bertin se continúan con la corteza. El reborde marca la apertura de la disección.',
   ],
   [
     'Pirámides y papilas',
-    { outer: 0.55, medulla: 1, collector: 0.37 },
-    'El verde señala polos próximos al colector. El contacto entre máscaras solo orienta la identificación.',
+    { outer: 0.87, medulla: 1, collector: 0.69 },
+    'El marfil señala polos próximos al colector. El contacto entre máscaras solo orienta la identificación.',
   ],
   [
     'Sistema colector',
@@ -51,6 +51,7 @@ const stages = [
 const rim = () => S.mode === 'dissect' && S.stage !== 0 && S.layers.outer > 0;
 const sheetWide = () => matchMedia('(max-height:540px) and (orientation:landscape)').matches;
 function setStage(i) {
+  if(ready&&!matchMedia('(prefers-reduced-motion: reduce)').matches)canvas.animate([{opacity:.69},{opacity:1}],{duration:270});
   S.stage = Math.max(0, Math.min(stages.length - 1, i));
   S.layers = { ...stages[S.stage][1] };
   S.contacts = i === 3;
@@ -59,7 +60,7 @@ function setStage(i) {
   S.region = 0;
   S.trace = 0;
   S.twig = false;
-  S.pos = S.windowPos ?? (did() ? 49 : 51);
+  S.pos = S.windowPos ?? ([50,50,58,50,46,46,46,49][S.stage] + (did()?0:2));
 }
 function saveReferences() {
   if (!hierarchy() || !['context', 'inspect'].includes(S.method)) return;
@@ -137,6 +138,7 @@ function panelHierarchy() {
     .join('');
   return (
     methodStrip() +
+    `<button data-axisnames15 class="cta" aria-pressed="${ID.individual&&S.labels}">${icon('tag15')} ${ID.individual&&S.labels?'Ocultar':'Mostrar'} nombres de vasos</button>` +
     '<p class="note">' +
     description +
     '</p>' +
@@ -214,7 +216,7 @@ function drawExplore() {
     const v = S.focus === 'venous';
     const label = levels()[S.level] || 'Todos los niveles';
     bar.innerHTML =
-      `<div class="jump"><button data-switchtree aria-label="Cambiar de sistema" title="Cambiar arteria o vena">${atlasIcon(v ? 'vf' : 'af')}<b>${v ? 'V' : 'A'}</b></button><button data-levelstep="-1" aria-label="Nivel anterior">‹</button><button data-open="layers" class="lvName">${label}</button><button data-levelstep="1" aria-label="Nivel siguiente">›</button><button data-fast aria-label="${S.method === 'inspect' ? 'Buscar un eje' : 'Ajustar referencias'}">${icon(S.method === 'inspect' ? 'focus' : 'sliders')}</button></div>` +
+      `<div class="jump"><button data-switchtree aria-label="Cambiar de sistema" title="Cambiar arteria o vena">${atlasIcon(v ? 'vf' : 'af')}<b>${v ? 'V' : 'A'}</b></button><button data-levelstep="-1" aria-label="Nivel anterior">‹</button><button data-open="layers" class="lvName">${label}</button><button data-levelstep="1" aria-label="Nivel siguiente">›</button><button data-axisnames15 title="Nombres individuales" aria-label="Nombres individuales" aria-pressed="${ID.individual&&S.labels}">${icon('tag15')}</button><button data-fast aria-label="${S.method === 'inspect' ? 'Buscar un eje' : 'Ajustar referencias'}">${icon(S.method === 'inspect' ? 'focus' : 'sliders')}</button></div>` +
       methodStrip();
     card.innerHTML = simpleMap();
   }

@@ -1,4 +1,9 @@
 const icons = {
+ search15:'M18 15a8 8 0 1 0-3 3l5 5 3-3z M7 12c-3-6 7-8 7-3 0 3-3 1-3 4q-1 3-4-1M12 11l3 3',
+ pin15:'M8 3h8M9 3l-1 7-3 4v1h14v-1l-3-4-1-7M12 15v7',
+ tag15:'M7 16c-6-4 0-15 7-12q6 3 1 7h-3q-2 0-2 4t-3 1 M12 13a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0 M15 14l3 4h5',
+ info15:'M3 4h18v16H3zM7 8q-4 6 1 7l3-6q-1-3-4-1M14 9h4m-4 4h4',
+ 
   sliders:
     'M3 6h5m4 0h9M3 18h9m4 0h5M3 12h12m4 0h2M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   info: 'M12 3a9 9 0 1 0 .01 18A9 9 0 1 0 12 3M12 11v6M12 7.5v.5',
@@ -24,6 +29,7 @@ function drawIcons() {
   );
 }
 const anatomy = {
+  capsule: ['Cápsula ilustrativa', [0.97,0.77,0.62], 10,56],
   outer: ['Superficie', [0.77, 0.305, 0.24], 0, 10],
   cortex: ['Corteza', [0.8, 0.33, 0.27], 1, 11],
   medulla: ['Pirámides', [0.99, 0.69, 0.53], 2, 12],
@@ -73,6 +79,7 @@ const views = {
   stars: ['Venas estrelladas', 'tree', { stellate: 1, outer: 0.12 }],
   guide: ['Territorios arteriales', 'focus', { ...A, venous: 0.62 }],
   papilla: ['Papilas y cálices', 'pyr', { medulla: 0.72, collector: 0.48 }],
+  capsule: ['Cápsula ilustrativa', 'outer', { capsule:1 }],
   measure: ['Medidas ilustrativas', 'outer', { outer: 1 }],
 };
 let current = '',
@@ -111,6 +118,7 @@ function home() {
     S.x = transform().ratio * 0.14;
 }
 function preset(k, phase = 7) {
+  clearChoice();
   if (!gl) k = 'cut';
   $('#inspect').hidden = true;
   if (!views[k] || (did() && k === 'review') || (!did() && ['stars', 'guide', 'measure'].includes(k)))
@@ -132,7 +140,7 @@ function preset(k, phase = 7) {
     guidePath: true,
     region: 0,
     territory: 0,
-    ghost: k === 'review' ? 0.25 : k === 'af' || k === 'vf' ? 0.19 : 0.13,
+    ghost: k === 'review' ? 0.25 : k === 'af' || k === 'vf' ? 0.125 : 0.13,
     pair: 0,
     axis: 2,
     pos: did() ? 50 : 53.74,
@@ -150,7 +158,7 @@ function preset(k, phase = 7) {
   S.method = 'context';
   S.windowPos = undefined;
   S.readAxis ??= true;
-  S.references = { medulla: 0.18, bertin: 0.056, cortex: 0.036, collector: 0.16 };
+  S.references = { medulla: 0.13, bertin: 0.043, cortex: 0.024, collector: 0.125 };
   if (hierarchy()) {
     S.ghost = 0;
     S.guidePath = false;
@@ -234,11 +242,12 @@ const cams = [
   ['zen', 'Solo modelo'],
 ];
 function ui() {
+  indexNames();
   if (S.trace && !S.layers[S.focus]) {
     S.trace = 0;
     home();
   }
-  const keys = Object.keys(views)
+  const keys = Object.keys(views).filter(k=>k!=='capsule')
     .filter((k) => k !== 'papilla')
     .filter((k) => (did() ? k !== 'review' : !['stars', 'guide', 'measure'].includes(k)));
   function list(a) {
@@ -262,7 +271,7 @@ function ui() {
   all('[data-ed]').forEach((b) => b.classList.toggle('on', b.dataset.ed === S.ed));
   $('#viewList').innerHTML =
     cat('Anatomía') +
-    list([...keys.slice(0, 4), 'papilla']) +
+    list([...keys.slice(0, 2),'capsule', ...keys.slice(2, 4), 'papilla']) +
     cat('Sistemas') +
     list(keys.slice(4, 9)) +
     cat('Observación') +
@@ -433,7 +442,7 @@ function ui() {
   if (review) paintTrack();
   document.body.classList.toggle('sectioning', S.mode === 'cut');
   const layers = Object.keys(anatomy).filter(
-    (k) => (k !== 'probe' || review) && (S.mode !== 'vf' || k !== 'stellate') && INDEX[fileOf(k) + '0'],
+    (k) => (k !== 'capsule'||S.mode!=='cut'&&!rim()) && (k !== 'probe' || review) && (S.mode !== 'vf' || k !== 'stellate') && INDEX[fileOf(k) + '0'],
   );
   if (hierarchy()) {
     const orderRef = [S.focus, 'medulla', 'bertin', 'cortex', 'collector'];
@@ -777,6 +786,7 @@ document.addEventListener('click', (e) => {
     } else S.layers[d.layer] = S.layers[d.layer] ? 0 : hierarchy() ? 0.23 : 1;
     saveReferences();
   } else if ('level' in d || 'levelstep' in d) {
+    clearChoice();
     if (S.trace) {
       S.trace = 0;
       home();
@@ -795,7 +805,7 @@ document.addEventListener('click', (e) => {
     S.limit = 9;
     if (S.pair && !canPair(S.pair)) S.pair = 0;
     if (S.focus !== 'both' && !S.layers[S.focus]) S.layers[S.focus] = 1;
-  } else if ('names' in d) S.labels = !S.labels;
+  } else if ('names' in d) {namePanel(false);return;}
   else if ('axis' in d) {
     S.cuts[S.axis] = S.pos;
     S.axis = +d.axis;

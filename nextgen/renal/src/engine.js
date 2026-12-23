@@ -76,7 +76,7 @@ const did = () => S.ed === 'd',
 const tier = () =>
   ({ perf: 1, balanced: 2, high: 2, ultra: 3 })[S.profile] ?? (lightDevice && !S.focus ? 1 : 2);
 const activeTier = () =>
-  moving ? ((S.profile === 'high' || S.profile === 'ultra') && !bias ? 1 : 0) : tier();
+  moving && !(S.automatic&&S.labels) ? ((S.profile === 'high' || S.profile === 'ultra') && !bias ? 1 : 0) : tier();
 function resolution() {
   const d = devicePixelRatio || 1;
   if (moving)
@@ -84,7 +84,7 @@ function resolution() {
       Math.min(
         d,
         {
-          auto: mobile() && S.layers.arterial && S.layers.venous ? 1 : 1.03,
+          auto: S.mode==='cut'?.88:S.layers.arterial&&S.layers.venous?.90:1.03,
           perf: 0.76,
           balanced: 1,
           high: 1.25,
@@ -105,6 +105,7 @@ function fileOf(k) {
     S.ed +
     ({
       outer: did() ? 'shell' : 'outer',
+      capsule:'Capsule',
       cortex: 'cortex',
       bertin: did() ? 'columns' : S.selective ? 'bertinCore' : 'bertin',
       arterial: did() ? 'arterialFull' : 'arterial',
@@ -117,6 +118,7 @@ function fileOf(k) {
 const keyOf = (k, t) => k + (INDEX[k + t] ? t : 2);
 // Los tejidos de apoyo casi transparentes se decodifican a resolución intermedia en automático.
 function sceneTier(file) {
+  if ((branch() || hierarchy() && S.level>=0 && (ID.individual||S.method==='inspect')) && file === fileOf(S.focus)) return Math.max(2,tier());
   const k = Object.keys(S.layers).find((k) => fileOf(k) === file);
   return hierarchy() &&
     mobile() &&
@@ -179,6 +181,7 @@ async function requestScene() {
   $('#problem').hidden = true;
   const files = gl ? [...new Set(items().map((i) => i.file))] : [];
   const base = files.map((k) => k + '0');
+  if(gl)base.push(S.ed+'Names');
   if (rim()) base.push(S.ed + 'Rim');
   if (!gl || (cutting() && !rim()) || S.show2D) base.push(S.ed + 'Slice');
   if (gl && cutting() && !rim()) base.push(S.ed + 'Relief');
@@ -263,6 +266,7 @@ function initGL() {
   GPU = {
     mesh: createProgram(vertex, fragment),
     gesture: createProgram(gestureVS, gestureFS),
+    free: createProgram(freeVS, freeFS),
     plane: createProgram(planeVS, planeFS),
     mix: {},
     layers: [],
@@ -398,7 +402,7 @@ function transform() {
   const r = branch(),
     piv = r
       ? routePoint(r, 3 * Math.floor(r[3].length / 6))
-      : S.mode === 'papilla' && S.region
+      : ID.pivot ? ID.pivot : S.mode === 'papilla' && S.region
         ? DATA[S.ed].papilla[S.region - 1].world
         : S.followTrack && S.mode === 'review'
           ? TRACKS[S.track - 1].world
@@ -535,7 +539,8 @@ function common(u, m) {
 }
 function drawBatch(batch, m, full) {
   if (!batch) return;
-  let active = full ? GPU.mesh : GPU.gesture,
+  const free = !full && !cutting() && !S.region && !branch();
+  let active = full ? GPU.mesh : free ? GPU.free : GPU.gesture,
     u = use(active);
   common(u, m);
   const path = branch() && batch.items.every((i) => i.hi && i.k === S.focus) ? branch() : null;
@@ -566,7 +571,7 @@ function drawBatch(batch, m, full) {
     gl.uniform1i(u.isMotion, +moving);
     gl.uniform1f(u.expose, S.exposure);
   } else {
-    gl.uniform1f(u.traced, path ? path[1] * 0.001 : 0);
+    if (!free) gl.uniform1f(u.traced, path ? path[1] * 0.001 : 0);
     if (path) {
       let line = [];
       for (let i = 0; i <= 12; i++)
@@ -577,10 +582,9 @@ function drawBatch(batch, m, full) {
     gl.uniform1i(u.shade, S.light);
     gl.uniform1f(u.expose, S.exposure);
   }
-  gl.uniform1i(u.cutSign, S.side);
-  gl.uniform1f(u.planeD, planeD());
+  if (!free) {gl.uniform1i(u.cutSign, S.side);gl.uniform1f(u.planeD, planeD());}
   gl.uniform1f(u.opacity, full ? 1 : batch.op);
-  gl.uniform1i(u.areaMap, 10);
+  if (!free) gl.uniform1i(u.areaMap, 10);
   const region = S.focus && S.region && S.level >= 0 && !S.trace ? S.region : 0;
   if (region && cache.has(S.ed + 'Zones')) {
     const d = DATA[S.ed],
@@ -614,14 +618,14 @@ function drawBatch(batch, m, full) {
       continue;
     }
     let [, color, idx, code] = anatomy[k];
-    gl.uniform1i(u.cutAxis, cutting() && (S.mode === 'cut' || k === 'outer' || k === 'cortex') ? S.axis : -1);
-    gl.uniform1i(u.zone, hi && k === S.focus && GPU.zoneEd === S.ed ? region : 0);
+    if (!free) gl.uniform1i(u.cutAxis, cutting() && (S.mode === 'cut' || k === 'outer' || k === 'cortex') ? S.axis : -1);
+    if (!free) gl.uniform1i(u.zone, hi && k === S.focus && GPU.zoneEd === S.ed ? region : 0);
     let src = item.info.origin || 0;
     if (path && (path[5] === 2 ? src !== 3 : src !== 0)) continue;
     if (rim() && k === 'outer' && item.info.chunks[0].includes('Wall')) {
-      color = [0.55, 0.186, 0.137];
+      color = [0.69, 0.306, 0.245];
       idx = 1;
-      code = 11;
+      code = 55;
     }
     if (role) color = color.map((v, i) => v * 0.68 + [0.59, 0.74, 0.82][i] * 0.32);
     gl.uniform1i(u.kind, idx);
@@ -653,7 +657,7 @@ function drawBatch(batch, m, full) {
   gl.bindVertexArray(null);
   gl.disable(gl.CULL_FACE);
 }
-function compose(b, w, h) {
+function compose(b, w, h,m) {
   const n = b.length,
     u = use((GPU.mix[n] ??= createProgram(screenVS, mixShader(n))));
   const t = (GPU.read ??= target(w, h, true));
@@ -680,15 +684,17 @@ function compose(b, w, h) {
     u.coverage,
     b.findIndex((t) => t.soft),
   );
+  connectNames(u,m);
   gl.uniform1i(u.systemId, S.focus === 'arterial' ? 20 : 30);
   gl.uniform1i(u.respect, +(S.depth && !S.focus));
   gl.uniform2f(u.pixel, 1 / w, 1 / h);
-  gl.uniform1f(u.shadow, S.light === 2 || S.profile === 'perf' ? 0 : 0.85);
+  gl.uniform1f(u.shadow, S.light === 2 || S.profile === 'perf' || moving ? 0 : 0.98);
   gl.disable(gl.DEPTH_TEST);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.readBuffer(gl.COLOR_ATTACHMENT0);
   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
   gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  if (!S.labels&&!S.measure){gl.bindFramebuffer(gl.FRAMEBUFFER,null);ID.visible.clear();pick=null;return}
   gl.readBuffer(gl.COLOR_ATTACHMENT1);
   const pixels = pick && pick.w === w && pick.h === h ? pick.pixels : new Uint8Array(w * h * 4);
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
@@ -747,7 +753,7 @@ function render(ts) {
     if (!m.w || !m.h) return;
     const b = order(),
       n = b.length;
-    const draft = !ready || moving;
+    const draft = !ready || (moving&&!(S.automatic&&S.labels));
     const fac = Math.min(
       !ready ? Math.min(1, resolution()) : resolution(),
       Math.sqrt((lowMemory ? 3700000 : mobile() ? 6550000 : 10000000) / (n + 1) / m.w / m.h),
@@ -788,13 +794,14 @@ function render(ts) {
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         drawBatch(b[i], m, true);
       }
-      compose(b, w, h);
+      compose(b, w, h,m);
       if (S.mode === 'cut' && S.show2D && S.style === 0 && (!mobile() || current === 'layers'))
         renderPreview(m);
     }
     frames++;
     if (moving && branch() && S.labels) $('#marks').innerHTML = markerBranch(m);
     $('#marks').style.visibility = !ready || (moving && !(S.labels && branch())) || !n ? 'hidden' : 'visible';
+    if(!n&&!draft){ID.visible.clear();readCard()}
     if (!draft) hud(m, n);
     if (S.automatic) draw();
   } catch (e) {

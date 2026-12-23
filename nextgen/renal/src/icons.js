@@ -158,6 +158,7 @@ const atlasIcon = (() => {
         '#dbbdff',
         1.45,
       ),
+    capsule: kidney('#f7c894', .19) + p('M12 2C24 0 29 14 23 23Q19 28 14 26',teal,1.8) + p('M11 8Q16 4 19 10Q23 16 19 20',pale,1.2),
     mpr:
       p('M3 10V4H9M19 4H25V10M25 18V24H19M9 24H3V18M5 14H23M14 6V22', teal, 1.7) +
       p('M8 14A6 6 0 1 1 20 14A6 6 0 1 1 8 14Z', pale, 1.45, 0.17),
